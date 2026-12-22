@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>면접·자소서 꿀팁 보관함</title>
-<meta name="description" content="캡처에서 추출한 면접·자소서 꿀팁 텍스트 모음. AI용 원문은 tips.txt, 구조화 데이터는 data.json">
+<title>면접·자소서·직장생활 꿀팁 보관함</title>
+<meta name="description" content="캡처에서 추출한 면접·자소서·직장생활 꿀팁 텍스트 모음. AI용 원문은 tips.txt, 구조화 데이터는 data.json">
 <link rel="alternate" type="text/plain" href="tips.txt" title="AI용 꿀팁 원문">
 <link rel="alternate" type="application/json" href="data.json" title="꿀팁 데이터">
 <style>
@@ -40,11 +40,12 @@
   .tabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
   .cat{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;color:#0b2b23;background:var(--mint)}
   .cat.jasoseo{background:#ffb86b}
+  .cat.work{background:#8ec5ff}
 </style>
 </head>
 <body>
 <header>
-  <h1>🐻 면접·자소서 꿀팁 보관함</h1>
+  <h1>🐻 면접·자소서·직장생활 꿀팁 보관함</h1>
   <div class="sub">캡처에서 뽑은 꿀팁 텍스트를 모아두는 곳. 다른 AI에게는 <b>tips.txt</b> 주소를 주는 게 가장 확실해. 구조화 데이터는 <b>data.json</b>이야.</div>
 </header>
 <main>
@@ -56,11 +57,11 @@
     <button class="ghost" id="importBtn">JSON 가져오기</button>
     <input type="file" id="importFile" accept=".json" hidden>
   </div>
-  <div class="tabs"><button data-cat="all" class="on">전체</button><button data-cat="면접">면접</button><button data-cat="자소서">자소서</button></div>
+  <div class="tabs"><button data-cat="all" class="on">전체</button><button data-cat="면접">면접</button><button data-cat="자소서">자소서</button><button data-cat="직장생활">직장생활</button></div>
   <div class="count" id="count"></div>
 
   <form class="form" id="form">
-    <select id="fCategory"><option value="자소서">자소서</option><option value="면접">면접</option></select>
+    <select id="fCategory"><option value="자소서">자소서</option><option value="면접">면접</option><option value="직장생활">직장생활</option></select>
     <input id="fTitle" placeholder="제목 (예: 면접 마지막 말 공식)" required>
     <input id="fTags" placeholder="태그, 쉼표로 구분 (예: 면접, 마지막말, HR)">
     <input id="fSource" placeholder="출처 (예: 인스타 @계정, 링커리어 글 링크)">
@@ -96,12 +97,12 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function render(){
   const q=document.getElementById('q').value.trim().toLowerCase();
   const list=tips.filter(t=>(curCat==='all'||(t.category||'자소서')===curCat)&&(!q||(t.title+' '+(t.tags||[]).join(' ')+' '+t.body).toLowerCase().includes(q)));
-  const nI=tips.filter(t=>(t.category||'자소서')==='면접').length,nJ=tips.length-nI;
-  document.getElementById('count').textContent='총 '+tips.length+'개 · 면접 '+nI+'개 · 자소서 '+nJ+'개'+(q?' · 검색 결과 '+list.length+'개':'');
+  const nI=tips.filter(t=>(t.category||'자소서')==='면접').length,nJ=tips.filter(t=>(t.category||'자소서')==='자소서').length,nW=tips.filter(t=>(t.category||'자소서')==='직장생활').length;
+  document.getElementById('count').textContent='총 '+tips.length+'개 · 면접 '+nI+'개 · 자소서 '+nJ+'개 · 직장생활 '+nW+'개'+(q?' · 검색 결과 '+list.length+'개':'');
   document.getElementById('empty').style.display=list.length?'none':'block';
   document.getElementById('grid').innerHTML=list.map(t=>{
     const i=tips.indexOf(t);
-    return '<article class="tip"><h3>'+esc(t.title)+'</h3><div class="tags"><span class="cat'+((t.category||'자소서')==='자소서'?' jasoseo':'')+'">'+esc(t.category||'자소서')+'</span></div>'
+    return '<article class="tip"><h3>'+esc(t.title)+'</h3><div class="tags"><span class="cat'+((t.category||'자소서')==='자소서'?' jasoseo':(t.category||'자소서')==='직장생활'?' work':'')+'">'+esc(t.category||'자소서')+'</span></div>'
       +'<div class="tags">'+(t.tags||[]).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>'
       +'<p>'+esc(t.body)+'</p>'
       +'<div class="src">'+(t.localOnly?'이 브라우저에만 저장됨 · 다른 AI는 못 읽음':'배포본에 포함됨')+(t.source?' · 출처: '+esc(t.source):'')+'</div>'
@@ -116,7 +117,7 @@ window.delOne=i=>{if(confirm('이 꿀팁을 삭제할까?')){tips.splice(i,1);sa
 document.getElementById('copyAll').onclick=()=>{
   if(!tips.length)return alert('아직 저장된 꿀팁이 없어.');
   const g=c=>tips.filter(t=>(t.category||'자소서')===c);
-  copyText('# 면접·자소서 꿀팁 보관함 (총 '+tips.length+'개)\n\n# 면접 꿀팁 ('+g('면접').length+'개)\n\n'+g('면접').map(tipText).join('\n\n---\n\n')+'\n\n# 자소서 꿀팁 ('+g('자소서').length+'개)\n\n'+g('자소서').map(tipText).join('\n\n---\n\n'));
+  copyText('# 면접·자소서·직장생활 꿀팁 보관함 (총 '+tips.length+'개)\n\n# 면접 꿀팁 ('+g('면접').length+'개)\n\n'+g('면접').map(tipText).join('\n\n---\n\n')+'\n\n# 자소서 꿀팁 ('+g('자소서').length+'개)\n\n'+g('자소서').map(tipText).join('\n\n---\n\n')+'\n\n# 직장생활 꿀팁 ('+g('직장생활').length+'개)\n\n'+g('직장생활').map(tipText).join('\n\n---\n\n'));
 };
 document.getElementById('toggleForm').onclick=()=>document.getElementById('form').classList.toggle('open');
 document.getElementById('cancelForm').onclick=()=>document.getElementById('form').classList.remove('open');
@@ -135,7 +136,7 @@ document.getElementById('form').onsubmit=e=>{
 document.getElementById('q').oninput=render;
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{curCat=b.dataset.cat;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render();});
 document.getElementById('exportJson').onclick=()=>{
-  const blob=new Blob([JSON.stringify({title:'면접·자소서 꿀팁 보관함',description:'캡처에서 추출한 면접·자소서 꿀팁 텍스트 모음. AI는 tips 배열의 title, tags, source, body를 읽으면 된다.',tips:tips.map(({localOnly,...t})=>t)},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({title:'면접·자소서·직장생활 꿀팁 보관함',description:'캡처에서 추출한 면접·자소서·직장생활 꿀팁 텍스트 모음. AI는 tips 배열의 title, tags, source, body를 읽으면 된다.',tips:tips.map(({localOnly,...t})=>t)},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='data.json';a.click();
 };
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
